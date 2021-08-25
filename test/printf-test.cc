@@ -39,7 +39,11 @@ static std::wstring make_positional(fmt::basic_string_view<wchar_t> format) {
 // format strings in MSVC.
 template <typename... Args>
 std::string test_sprintf(fmt::string_view format, const Args&... args) {
-  return fmt::sprintf(format, args...);
+  // force separate allocation, to allow for buffer overreads to be detected
+  // using address sanitizer. string literals are null terminated so one byte
+  // overreads are otherwise undetected.
+  std::vector<fmt::string_view::value_type> buf{format.begin(), format.end()};
+  return fmt::sprintf(fmt::string_view{buf.data(), buf.size()}, args...);
 }
 template <typename... Args>
 std::wstring test_sprintf(fmt::basic_string_view<wchar_t> format,
