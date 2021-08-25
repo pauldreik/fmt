@@ -70,6 +70,17 @@ TEST(printf_test, escape) {
   EXPECT_EQ(L"%s", fmt::sprintf(L"%%s"));
 }
 
+TEST(printf_test, invalid_specifications) {
+    EXPECT_THROW_MSG(test_sprintf(format("%")), format_error,
+                     "argument not found");
+    EXPECT_THROW_MSG(test_sprintf(format("%", 123)), format_error,
+                     "argument not found");
+    EXPECT_THROW_MSG(test_sprintf(format("% ", 123)), format_error,
+                     "argument not found");
+    EXPECT_THROW_MSG(test_sprintf(format("%%%", 123)), format_error,
+                     "argument not found");
+}
+
 TEST(printf_test, positional_args) {
   EXPECT_EQ("42", test_sprintf("%1$d", 42));
   EXPECT_EQ("before 42", test_sprintf("before %1$d", 42));
