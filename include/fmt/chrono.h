@@ -14,6 +14,7 @@
 #  include <cmath>    // std::isfinite
 #  include <cstring>  // std::memcpy
 #  include <ctime>
+#  include <cwchar>  // std::mbstate_t
 #  include <iterator>
 #  include <locale>
 #  include <ostream>

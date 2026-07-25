@@ -17,6 +17,7 @@
 #  include <stdio.h>   // FILE
 #  include <string.h>  // memcmp
 
+#  include <cstdio>       // std::FILE
 #  include <type_traits>  // std::enable_if
 #endif
 
