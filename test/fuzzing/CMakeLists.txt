@@ -47,7 +47,8 @@ foreach (
   int128.cc
   chrono-structured.cc
   chrono-locale.cc
-  ranges.cc)
+  ranges.cc
+  assoc-ranges.cc)
   add_fuzzer(${source})
 endforeach ()
 
