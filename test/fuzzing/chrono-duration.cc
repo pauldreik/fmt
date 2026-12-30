@@ -4,7 +4,11 @@
 #include <fmt/chrono.h>
 
 #include <cstdint>
+#include <cstring>
 #include <iterator>
+#include <ratio>
+#include <stdexcept>
+#include <string>
 
 #include "fuzzer-common.h"
 
@@ -18,7 +22,10 @@ void invoke_inner(fmt::string_view format_str, Rep rep) {
     auto buf = fmt::memory_buffer();
     fmt::format_to(std::back_inserter(buf), fmt::runtime(format_str), value);
 #endif
-  } catch (std::exception&) {
+  } catch (const fmt::format_error&) {
+    // Arbitrary chrono formats and values may be rejected.
+  } catch (const std::runtime_error& error) {
+    if (std::strcmp(error.what(), "fuzzing limit reached") != 0) throw;
   }
 }
 
@@ -84,6 +91,8 @@ void invoke_outer(const uint8_t* data, size_t size, int period) {
   case 15:
     invoke_inner<std::exa>(format_str, rep);
     break;
+  case 16: invoke_inner<std::ratio<7, 3>>(format_str, rep); break;
+  case 17: invoke_inner<std::ratio<5>>(format_str, rep); break;
   }
 }
 
@@ -94,6 +103,24 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
   const auto period = data[1];
   data += 2;
   size -= 2;
+
+  if (period == 16 || period == 17) {
+    auto count = int(data[0]) - 128;
+    auto quantity = std::to_string(count);
+    if (period == 16) {
+      auto value = std::chrono::duration<int, std::ratio<7, 3>>(count);
+      auto expected = quantity + "[7/3]s";
+      if (fmt::format("{}", value) != expected ||
+          fmt::format("{:%Q%q}", value) != expected)
+        throw std::runtime_error("custom duration unit mismatch");
+    } else {
+      auto value = std::chrono::duration<int, std::ratio<5>>(count);
+      auto expected = quantity + "[5]s";
+      if (fmt::format("{}", value) != expected ||
+          fmt::format("{:%Q%q}", value) != expected)
+        throw std::runtime_error("integer custom duration unit mismatch");
+    }
+  }
 
   switch (representation) {
   case 1:
