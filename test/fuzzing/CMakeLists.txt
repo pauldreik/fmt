@@ -38,3 +38,11 @@ foreach (
   wide-apis.cc)
   add_fuzzer(${source})
 endforeach ()
+
+# The test directory enables C in its own scope; a combined build needs it here
+# too for fmt-c's public C compile feature.
+if (FMT_TEST)
+  enable_language(C)
+endif ()
+add_fuzzer(c-api.cc)
+target_link_libraries(c-api-fuzzer PRIVATE fmt::fmt-c)
