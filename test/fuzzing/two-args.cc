@@ -4,8 +4,9 @@
 #include <fmt/format.h>
 
 #include <cstdint>
-#include <exception>
+#include <cstring>
 #include <iterator>
+#include <stdexcept>
 #include <string>
 
 #include "fuzzer-common.h"
@@ -101,7 +102,10 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         invoke_fmt<decltype(param1), decltype(param2)>(data, size);
       });
     });
-  } catch (std::exception&) {
+  } catch (const fmt::format_error&) {
+    // Arbitrary format strings may be invalid for the selected arguments.
+  } catch (const std::runtime_error& error) {
+    if (std::strcmp(error.what(), "fuzzing limit reached") != 0) throw;
   }
   return 0;
 }
