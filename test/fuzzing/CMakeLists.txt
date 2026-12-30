@@ -40,7 +40,8 @@ foreach (
   wide-sprintf.cc
   string-view.cc
   unicode.cc
-  color.cc)
+  color.cc
+  os-file.cc)
   add_fuzzer(${source})
 endforeach ()
 
