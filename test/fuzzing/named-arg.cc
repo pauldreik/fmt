@@ -1,10 +1,14 @@
 // Copyright (c) 2019, Paul Dreik
 // For the license information refer to format.h.
 
+#include <fmt/args.h>
 #include <fmt/chrono.h>
 
 #include <cstdint>
+#include <cstring>
 #include <iterator>
+#include <stdexcept>
+#include <string>
 #include <type_traits>
 #include <vector>
 
@@ -18,8 +22,27 @@ void invoke_fmt(const uint8_t* data, size_t size, unsigned arg_name_size) {
   data += fixed_size;
   size -= fixed_size;
 
-  if (arg_name_size <= 0 || arg_name_size >= size) return;
+  if (arg_name_size >= size) arg_name_size = static_cast<unsigned>(size - 1);
   data_to_string arg_name(data, arg_name_size, true);
+
+  // Keep the arbitrary-name case below, but also ensure every input performs
+  // a successful named lookup and exercises copied names in the dynamic store.
+  constexpr char alphabet[] = "abcdefghijklmnopqrstuvwxyz0123456789_";
+  auto valid_name = std::string("n");
+  for (unsigned i = 0; i < arg_name_size; ++i)
+    valid_name.push_back(alphabet[data[i] % (sizeof(alphabet) - 1)]);
+  auto named_format = '{' + valid_name + '}';
+  auto expected = fmt::format("{}", value);
+  if (fmt::format(fmt::runtime(named_format),
+                  fmt::arg(valid_name.c_str(), value)) != expected)
+    throw std::runtime_error("named argument mismatch");
+
+  auto store = fmt::dynamic_format_arg_store<fmt::format_context>();
+  store.push_back(fmt::arg(valid_name.c_str(), value));
+  valid_name.assign(valid_name.size(), 'z');
+  if (fmt::vformat(named_format, store) != expected)
+    throw std::runtime_error("copied named argument mismatch");
+
   data += arg_name_size;
   size -= arg_name_size;
 
@@ -33,19 +56,18 @@ void invoke_fmt(const uint8_t* data, size_t size, unsigned arg_name_size) {
     fmt::format_to(std::back_inserter(out), format_str.get(),
                    fmt::arg(arg_name.data(), value));
 #endif
-  } catch (std::exception&) {
+  } catch (const fmt::format_error&) {
+    // Arbitrary names and formats may be invalid.
+  } catch (const std::runtime_error& error) {
+    if (std::strcmp(error.what(), "fuzzing limit reached") != 0) throw;
   }
 }
 
 // For dynamic dispatching to an explicit instantiation.
 template <typename Callback> void invoke(int type, Callback callback) {
   switch (type) {
-  case 0:
-    callback(bool());
-    break;
-  case 1:
-    callback(char());
-    break;
+  case 0: callback(bool()); break;
+  case 1: callback(char()); break;
   case 2:
     using sc = signed char;
     callback(sc());
@@ -54,32 +76,20 @@ template <typename Callback> void invoke(int type, Callback callback) {
     using uc = unsigned char;
     callback(uc());
     break;
-  case 4:
-    callback(short());
-    break;
+  case 4: callback(short()); break;
   case 5:
     using us = unsigned short;
     callback(us());
     break;
-  case 6:
-    callback(int());
-    break;
-  case 7:
-    callback(unsigned());
-    break;
-  case 8:
-    callback(long());
-    break;
+  case 6: callback(int()); break;
+  case 7: callback(unsigned()); break;
+  case 8: callback(long()); break;
   case 9:
     using ul = unsigned long;
     callback(ul());
     break;
-  case 10:
-    callback(float());
-    break;
-  case 11:
-    callback(double());
-    break;
+  case 10: callback(float()); break;
+  case 11: callback(double()); break;
   case 12:
     using LD = long double;
     callback(LD());
