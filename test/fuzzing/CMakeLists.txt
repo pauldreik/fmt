@@ -69,3 +69,24 @@ check_cxx_source_compiles(
 if (FMT_HAS_FMEMOPEN)
   add_fuzzer(file-print.cc)
 endif ()
+
+include(CheckCXXSourceCompiles)
+set(_fmt_required_libraries ${CMAKE_REQUIRED_LIBRARIES})
+set(CMAKE_REQUIRED_LIBRARIES quadmath)
+check_cxx_source_compiles(
+  [[
+  extern "C" __float128 strtoflt128(const char*, char**);
+  int main() {
+    char* end = nullptr;
+    return strtoflt128("1", &end) != __float128(1);
+  }
+]]
+  FMT_HAS_FLOAT128_QUADMATH)
+set(CMAKE_REQUIRED_LIBRARIES ${_fmt_required_libraries})
+unset(_fmt_required_libraries)
+if (FMT_HAS_FLOAT128_QUADMATH)
+  add_fuzzer(float128.cc)
+  target_compile_definitions(float128-fuzzer PRIVATE FMT_USE_FLOAT128=1
+                                                     FMT_HEADER_ONLY=1)
+  target_link_libraries(float128-fuzzer PRIVATE quadmath)
+endif ()
