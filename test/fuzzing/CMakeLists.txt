@@ -50,7 +50,8 @@ foreach (
   ranges.cc
   assoc-ranges.cc
   custom.cc
-  compiled.cc)
+  compiled.cc
+  locale.cc)
   add_fuzzer(${source})
 endforeach ()
 
