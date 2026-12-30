@@ -44,7 +44,8 @@ foreach (
   os-file.cc
   ostream.cc
   long-double.cc
-  int128.cc)
+  int128.cc
+  chrono-structured.cc)
   add_fuzzer(${source})
 endforeach ()
 
