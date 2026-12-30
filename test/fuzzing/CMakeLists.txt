@@ -42,7 +42,8 @@ foreach (
   unicode.cc
   color.cc
   os-file.cc
-  ostream.cc)
+  ostream.cc
+  long-double.cc)
   add_fuzzer(${source})
 endforeach ()
 
