@@ -46,3 +46,17 @@ if (FMT_TEST)
 endif ()
 add_fuzzer(c-api.cc)
 target_link_libraries(c-api-fuzzer PRIVATE fmt::fmt-c)
+
+include(CheckCXXSourceCompiles)
+check_cxx_source_compiles(
+  [[
+  #include <cstdio>
+  int main() {
+    char buffer[1];
+    return fmemopen(buffer, sizeof(buffer), "w") == nullptr;
+  }
+]]
+  FMT_HAS_FMEMOPEN)
+if (FMT_HAS_FMEMOPEN)
+  add_fuzzer(file-print.cc)
+endif ()
