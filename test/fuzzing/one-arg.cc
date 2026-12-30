@@ -4,8 +4,9 @@
 #include <fmt/chrono.h>
 
 #include <cstdint>
-#include <exception>
+#include <cstring>
 #include <iterator>
+#include <stdexcept>
 
 #include "fuzzer-common.h"
 
@@ -34,7 +35,10 @@ void invoke_fmt(const uint8_t* data, size_t size) {
     auto buf = fmt::memory_buffer();
     fmt::format_to(std::back_inserter(buf), format_str.get(), *value);
 #endif
-  } catch (std::exception&) {
+  } catch (const fmt::format_error&) {
+    // Arbitrary format strings may be invalid for the selected argument.
+  } catch (const std::runtime_error& error) {
+    if (std::strcmp(error.what(), "fuzzing limit reached") != 0) throw;
   }
 }
 
