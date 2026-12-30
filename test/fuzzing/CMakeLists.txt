@@ -120,3 +120,6 @@ if (FMT_HAS_CXX20_RANGES)
   add_fuzzer(views.cc)
   target_compile_features(views-fuzzer PRIVATE cxx_std_20)
 endif ()
+
+add_fuzzer(std-types.cc)
+target_compile_features(std-types-fuzzer PRIVATE cxx_std_17)
