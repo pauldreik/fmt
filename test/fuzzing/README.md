@@ -5,21 +5,20 @@ tested on Debian and Ubuntu linux so far. There should be no problems fuzzing on
 Windows (using clang>=8) or on Mac, but the script will probably not work out of
 the box.
 
-Something along
-```sh
-mkdir build
-cd build
-export CXX=clang++
-export CXXFLAGS="-fsanitize=fuzzer-no-link -DFUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION= -g"
-cmake .. -DFMT_SAFE_DURATION_CAST=On -DFMT_FUZZ=On -DFMT_FUZZ_LINKMAIN=Off -DFMT_FUZZ_LDFLAGS="-fsanitize=fuzzer"
-cmake --build .
-```
-should work to build the fuzzers for all platforms which clang supports.
+Build the libFuzzer targets with Clang from the repository root.
 
-Execute a fuzzer with for instance
 ```sh
-cd build
-export UBSAN_OPTIONS=halt_on_error=1
-mkdir out_chrono
-bin/fuzzer_chrono_duration out_chrono
+cmake -S . -B build/fuzzers \
+  -DCMAKE_CXX_COMPILER=clang++-22 \
+  -DCMAKE_CXX_FLAGS="-fsanitize=fuzzer-no-link,undefined,address -fno-sanitize-recover=undefined -g" \
+  -DFMT_TEST=OFF \
+  -DFMT_SAFE_DURATION_CAST=ON \
+  -DFMT_FUZZ=ON \
+  -DFMT_FUZZ_LINKMAIN=OFF \
+  -DFMT_FUZZ_LDFLAGS="-fsanitize=fuzzer,undefined,address"
+cmake --build build/fuzzers --parallel 8
 ```
+
+On an x86-64 machine with SSE4.1, add `-msse4.1` to `CMAKE_CXX_FLAGS` in a
+separate build to fuzz the SIMD float writer. The flag must also be used when
+building the fmt library.
