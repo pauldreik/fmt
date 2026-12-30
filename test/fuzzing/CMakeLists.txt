@@ -94,3 +94,27 @@ if (FMT_HAS_FLOAT128_QUADMATH)
                                                      FMT_HEADER_ONLY=1)
   target_link_libraries(float128-fuzzer PRIVATE quadmath)
 endif ()
+
+include(CheckCXXSourceCompiles)
+set(_fmt_cxx_standard ${CMAKE_CXX_STANDARD})
+set(CMAKE_CXX_STANDARD 20)
+check_cxx_source_compiles(
+  [[
+  #include <iterator>
+  #include <ranges>
+  #include <string>
+  int main() {
+    auto view = std::views::iota(0, 2);
+    auto text = std::string();
+    auto bounded = std::ranges::subrange(
+        std::counted_iterator(text.begin(), 0), std::default_sentinel);
+    return *view.begin() + std::ranges::distance(bounded);
+  }
+]]
+  FMT_HAS_CXX20_RANGES)
+set(CMAKE_CXX_STANDARD ${_fmt_cxx_standard})
+unset(_fmt_cxx_standard)
+if (FMT_HAS_CXX20_RANGES)
+  add_fuzzer(views.cc)
+  target_compile_features(views-fuzzer PRIVATE cxx_std_20)
+endif ()
