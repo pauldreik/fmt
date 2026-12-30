@@ -8,6 +8,9 @@
 #include "fmt/xchar.h"
 
 #include <complex>
+#include <cstdio>
+#include <cwchar>
+#include <memory>
 #include <vector>
 
 #include "fmt/chrono.h"
@@ -192,6 +195,19 @@ TEST(xchar_test, print) {
     fmt::print(L"test");
     fmt::println(L"test");
   }
+}
+
+TEST(xchar_test, print_embedded_null) {
+  auto file = std::unique_ptr<std::FILE, decltype(&std::fclose)>(std::tmpfile(),
+                                                                 &std::fclose);
+  ASSERT_TRUE(file);
+  auto value = std::wstring(L"A\0B", 3);
+  fmt::print(file.get(), L"{}", value);
+  fmt::println(file.get(), L"{}", value);
+  std::rewind(file.get());
+  for (auto expected : std::wstring(L"A\0BA\0B\n", 7))
+    EXPECT_EQ(expected, std::fgetwc(file.get()));
+  EXPECT_EQ(WEOF, std::fgetwc(file.get()));
 }
 
 TEST(xchar_test, join) {
