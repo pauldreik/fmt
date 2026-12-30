@@ -43,7 +43,8 @@ foreach (
   color.cc
   os-file.cc
   ostream.cc
-  long-double.cc)
+  long-double.cc
+  int128.cc)
   add_fuzzer(${source})
 endforeach ()
 
