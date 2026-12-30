@@ -35,7 +35,8 @@ foreach (
   one-arg.cc
   two-args.cc
   sprintf.cc
-  wide-apis.cc)
+  wide-apis.cc
+  wide.cc)
   add_fuzzer(${source})
 endforeach ()
 
