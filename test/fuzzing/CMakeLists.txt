@@ -41,7 +41,8 @@ foreach (
   string-view.cc
   unicode.cc
   color.cc
-  os-file.cc)
+  os-file.cc
+  ostream.cc)
   add_fuzzer(${source})
 endforeach ()
 
